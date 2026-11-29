@@ -43,6 +43,14 @@ class Primary_Redirect {
 	private static $instance = null;
 
 	/**
+	 * Host of the redirect URL returned for the current login.
+	 *
+	 * @since 2.0.3
+	 * @var string
+	 */
+	private $allowed_redirect_host = '';
+
+	/**
 	 * Get plugin instance.
 	 *
 	 * @since 2.0.0
@@ -122,6 +130,8 @@ class Primary_Redirect {
 		if ( is_multisite() && $this->is_primary_dashboard_redirect_enabled() ) {
 			$primary_redirect_url = $this->get_primary_dashboard_url( $user );
 			if ( $primary_redirect_url ) {
+				$this->allow_redirect_host( $primary_redirect_url );
+
 				return $primary_redirect_url;
 			}
 		}
@@ -129,10 +139,48 @@ class Primary_Redirect {
 		// Check for custom redirect URL.
 		$custom_redirect_url = $this->get_custom_redirect_url();
 		if ( ! empty( $custom_redirect_url ) ) {
-			return esc_url_raw( $custom_redirect_url );
+			$custom_redirect_url = esc_url_raw( $custom_redirect_url );
+			$this->allow_redirect_host( $custom_redirect_url );
+
+			return $custom_redirect_url;
 		}
 
 		return $redirect_to;
+	}
+
+	/**
+	 * Let wp_safe_redirect() follow the configured redirect URL.
+	 *
+	 * wp-login.php sends custom login redirects through wp_safe_redirect(), which only allows the
+	 * site's own host and falls back to the dashboard otherwise. The URL comes from the admin
+	 * settings or the user's primary blog, so its host is trusted for this request.
+	 *
+	 * @since 2.0.3
+	 * @param string $url Redirect URL.
+	 */
+	private function allow_redirect_host( $url ) {
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		if ( empty( $host ) ) {
+			return;
+		}
+
+		$this->allowed_redirect_host = strtolower( $host );
+		add_filter( 'allowed_redirect_hosts', array( $this, 'filter_allowed_redirect_hosts' ) );
+	}
+
+	/**
+	 * Add the configured redirect host to the allowed redirect hosts.
+	 *
+	 * @since 2.0.3
+	 * @param string[] $hosts Allowed hosts.
+	 * @return string[]
+	 */
+	public function filter_allowed_redirect_hosts( $hosts ) {
+		if ( ! empty( $this->allowed_redirect_host ) ) {
+			$hosts[] = $this->allowed_redirect_host;
+		}
+
+		return $hosts;
 	}
 
 	/**
