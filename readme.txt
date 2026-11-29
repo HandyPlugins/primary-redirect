@@ -4,7 +4,7 @@ Tags: multisite, login, redirect, redirection, primary
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,6 +82,12 @@ The plugin uses WordPress's standard `login_redirect` filter, so it should be co
 2. Single site settings in General options
 
 == Changelog ==
+
+= 2.0.3 (Nov 29, 2026) =
+* Fixed custom redirect URLs on another domain (and primary blogs on another subdomain) falling back to the dashboard after login
+* Removed the unused textdomain loader; translations load from translate.wordpress.org
+* Removed outdated bundled 1.x translation files
+* Bump tested up to WordPress 7.2
 
 = 2.0.2 (Jul 25, 2025) =
 * Minor adjustments
