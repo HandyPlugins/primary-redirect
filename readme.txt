@@ -2,7 +2,7 @@
 Contributors: handyplugins, m_uysl
 Tags: multisite, login, redirect, redirection, primary
 Requires at least: 5.0
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.0.2
 License: GPLv2 or later
