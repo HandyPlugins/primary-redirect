@@ -105,8 +105,10 @@ class Primary_Redirect {
 		}
 
 		// Don't redirect for interim login or reauth.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only flags of the login request, as in wp-login.php.
 		$interim_login = isset( $_REQUEST['interim-login'] );
 		$reauth = ! empty( $_REQUEST['reauth'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( $interim_login || $reauth ) {
 			return $redirect_to;
@@ -281,6 +283,9 @@ class Primary_Redirect {
 			return;
 		}
 
+		// Core verifies the siteoptions nonce in wp-admin/network/settings.php before firing update_wpmu_options.
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+
 		// Sanitize and update redirect URL.
 		$redirect_url = isset( $_POST['primary_redirect_url'] ) ? esc_url_raw( wp_unslash( $_POST['primary_redirect_url'] ) ) : '';
 		update_site_option( 'primary_redirect_url', $redirect_url );
@@ -288,6 +293,7 @@ class Primary_Redirect {
 		// Update dashboard redirect setting.
 		$dashboard_enabled = isset( $_POST['primary_redirect_dashboard_enabled'] ) ? '1' : '0';
 		update_site_option( 'primary_redirect_dashboard_enabled', $dashboard_enabled );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	/**
