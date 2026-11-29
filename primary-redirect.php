@@ -79,7 +79,6 @@ class Primary_Redirect {
 	 * @since 2.0.0
 	 */
 	private function init() {
-		add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
 		add_filter( 'login_redirect', array( $this, 'handle_login_redirect' ), 10, 3 );
 
 		if ( is_multisite() ) {
@@ -88,19 +87,6 @@ class Primary_Redirect {
 		} else {
 			add_action( 'admin_init', array( $this, 'register_single_site_settings' ) );
 		}
-	}
-
-	/**
-	 * Load plugin textdomain.
-	 *
-	 * @since 2.0.0
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain(
-			'primary-redirect',
-			false,
-			dirname( plugin_basename( __FILE__ ) ) . '/languages/'
-		);
 	}
 
 	/**
